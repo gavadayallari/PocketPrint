@@ -27,22 +27,24 @@ export function verifyAuthToken(token) {
   return jwt.verify(token, requireJwtSecret());
 }
 
+function getCookieOptions() {
+  const isProduction = env.nodeEnv === 'production';
+  return {
+    httpOnly: true,
+    sameSite: isProduction ? 'none' : 'lax',
+    secure: isProduction,
+    path: '/',
+  };
+}
+
 export function setAuthCookie(res, token) {
   res.cookie(AUTH_COOKIE_NAME, token, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: env.nodeEnv === 'production',
+    ...getCookieOptions(),
     maxAge: 7 * 24 * 60 * 60 * 1000,
-    path: '/',
   });
 }
 
 export function clearAuthCookie(res) {
-  res.clearCookie(AUTH_COOKIE_NAME, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: env.nodeEnv === 'production',
-    path: '/',
-  });
+  res.clearCookie(AUTH_COOKIE_NAME, getCookieOptions());
 }
 
