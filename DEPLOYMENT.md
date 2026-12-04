@@ -51,7 +51,7 @@ npm run build
 ## 4. Deployment Targets
 
 - **Backend**: Deploy `backend/` to Render, Railway, Fly.io, or Docker using `backend/Dockerfile` (`npm start`).
-- **Frontend**: Deploy `frontend/dist` to Vercel/Netlify (configure SPA rewrite `/* -> /index.html`), or build with `frontend/Dockerfile` + `frontend/nginx.conf`.
+- **Frontend**: Deploy `frontend/` to Vercel (auto-detects Vite + uses `frontend/vercel.json`) or Netlify (configure SPA rewrite `/* -> /index.html`), or build with `frontend/Dockerfile.nginx` + `frontend/nginx.conf`.
 - **Pre-Launch Checklist**:
   1. Replace demo catalog items, prices, and shipping thresholds (`backend/src/services/pricingService.js`).
   2. Customize template copy on About, Contact, FAQ, Privacy Policy, Terms & Conditions, and Return Policy pages.
