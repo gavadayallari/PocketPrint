@@ -2,13 +2,25 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
+const nodeEnv = process.env.NODE_ENV || 'development';
+const isProduction = nodeEnv === 'production';
+
+function normalizeOrigin(origin) {
+  return origin.trim().replace(/\/+$/, '');
+}
+
 export const env = {
-  nodeEnv: process.env.NODE_ENV || 'development',
+  nodeEnv,
   port: Number(process.env.PORT) || 5000,
-  mongoUri: process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/pocketprint',
-  corsOrigins: (process.env.CORS_ORIGIN || 'http://localhost:5173')
+  // Never fall back to local MongoDB in production
+  get mongoUri() {
+    const configured = (process.env.MONGO_URI || '').trim().replace(/^["']|["']$/g, '');
+    if (configured) return configured;
+    return isProduction ? '' : 'mongodb://127.0.0.1:27017/pocketprint';
+  },
+  corsOrigins: (process.env.CORS_ORIGIN || (isProduction ? '' : 'http://localhost:5173'))
     .split(',')
-    .map((origin) => origin.trim())
+    .map(normalizeOrigin)
     .filter(Boolean),
   jwtSecret: process.env.JWT_SECRET || '',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',

@@ -34,6 +34,8 @@ export function createApp() {
         }
         return callback(new Error(`Origin ${origin} is not allowed by CORS policy`));
       },
+      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+      allowedHeaders: ['Content-Type', 'Authorization'],
       credentials: true,
     })
   );

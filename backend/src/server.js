@@ -1,12 +1,19 @@
 import { createApp } from './app.js';
 import { env } from './config/env.js';
-import { connectDatabase } from './config/db.js';
+import { connectDatabase, validateMongoUri } from './config/db.js';
 import mongoose from 'mongoose';
 
 const DEV_DEFAULT_JWT = 'dev_only_pocketprint_change_before_production_deployment';
 
 function validateProductionEnvironment() {
   if (env.nodeEnv !== 'production') return;
+
+  try {
+    validateMongoUri(env.mongoUri, env.nodeEnv);
+  } catch (error) {
+    console.error(`FATAL: ${error.message}`);
+    process.exit(1);
+  }
 
   if (!env.jwtSecret || env.jwtSecret.length < 32 || env.jwtSecret === DEV_DEFAULT_JWT) {
     console.error(

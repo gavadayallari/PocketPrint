@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import { sanitizeValue } from '../src/middleware/securityMiddleware.js';
 import { calculateDemoShippingFee } from '../src/services/pricingService.js';
 import { verifyRazorpaySignature } from '../src/services/paymentService.js';
+import { validateMongoUri } from '../src/config/db.js';
 
 test('sanitizeValue strips MongoDB $ operators, dotted keys, and prototype pollution keys', () => {
   const malicious = {
@@ -64,5 +65,31 @@ test('verifyRazorpaySignature validates HMAC-SHA256 signatures in constant time'
   } finally {
     process.env.RAZORPAY_KEY_SECRET = prevSecret;
   }
+});
+
+test('validateMongoUri rejects local/invalid URIs in production and accepts valid Atlas SRV URIs', () => {
+  assert.throws(
+    () => validateMongoUri('', 'production'),
+    /MONGO_URI environment variable is required/
+  );
+  assert.throws(
+    () => validateMongoUri('mongodb://127.0.0.1:27017/pocketprint', 'production'),
+    /Local MongoDB URI is not allowed when NODE_ENV=production/
+  );
+  assert.throws(
+    () => validateMongoUri('mongodb+srv://user:<db_password>@cluster.mongodb.net/pocketprint', 'production'),
+    /placeholder password/
+  );
+  assert.throws(
+    () => validateMongoUri('http://invalid-scheme', 'production'),
+    /Invalid MONGO_URI scheme/
+  );
+
+  assert.doesNotThrow(() =>
+    validateMongoUri(
+      'mongodb+srv://appuser:encodedPass%21@pocketprintcluster.abcde.mongodb.net/pocketprint?retryWrites=true&w=majority',
+      'production'
+    )
+  );
 });
 

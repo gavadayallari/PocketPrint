@@ -1,4 +1,4 @@
-import { apiFetch } from './api';
+import { API_BASE_URL, apiFetch } from './api';
 import type { OrderRecord, OrderStatus, PaymentStatus } from '../types';
 
 export interface AdminAnalyticsData {
@@ -193,8 +193,7 @@ export async function uploadAdminImageApi(file: File): Promise<{ url: string }> 
   const formData = new FormData();
   formData.append('image', file);
 
-  const apiBase = import.meta.env.VITE_API_BASE_URL || '/api';
-  const response = await fetch(`${apiBase}/admin/upload/image`, {
+  const response = await fetch(`${API_BASE_URL}/admin/upload/image`, {
     method: 'POST',
     credentials: 'include',
     body: formData,
