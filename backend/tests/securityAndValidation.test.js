@@ -5,6 +5,7 @@ import { sanitizeValue } from '../src/middleware/securityMiddleware.js';
 import { calculateDemoShippingFee } from '../src/services/pricingService.js';
 import { verifyRazorpaySignature } from '../src/services/paymentService.js';
 import { validateMongoUri } from '../src/config/db.js';
+import { isOriginAllowed } from '../src/app.js';
 
 test('sanitizeValue strips MongoDB $ operators, dotted keys, and prototype pollution keys', () => {
   const malicious = {
@@ -91,5 +92,18 @@ test('validateMongoUri rejects local/invalid URIs in production and accepts vali
       'production'
     )
   );
+});
+
+test('isOriginAllowed matches exact origins and explicit Vercel wildcard patterns safely', () => {
+  const allowed = [
+    'https://pocket-print.vercel.app',
+    'https://pocket-print*-vaishnavis-projects-210ce89c.vercel.app',
+  ];
+  assert.equal(isOriginAllowed('https://pocket-print.vercel.app', allowed), true);
+  assert.equal(
+    isOriginAllowed('https://pocket-print-gbfvwynmi-vaishnavis-projects-210ce89c.vercel.app', allowed),
+    true
+  );
+  assert.equal(isOriginAllowed('https://evil-site.com', allowed), false);
 });
 

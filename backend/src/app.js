@@ -20,6 +20,24 @@ import contactRoutes from './routes/contactRoutes.js';
 import { sanitizeRequestMiddleware } from './middleware/securityMiddleware.js';
 import { errorHandler, notFoundHandler } from './middleware/errorMiddleware.js';
 
+export function isOriginAllowed(origin, allowedOrigins = env.corsOrigins) {
+  if (!origin) return true;
+  const normalized = origin.replace(/\/+$/, '');
+  return allowedOrigins.some((pattern) => {
+    if (!pattern) return false;
+    if (!pattern.includes('*')) {
+      return pattern === normalized;
+    }
+    const regexStr =
+      '^' +
+      pattern
+        .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
+        .replace(/\*/g, '[^/]+') +
+      '$';
+    return new RegExp(regexStr).test(normalized);
+  });
+}
+
 export function createApp() {
   const app = express();
 
@@ -29,7 +47,7 @@ export function createApp() {
   app.use(
     cors({
       origin(origin, callback) {
-        if (!origin || env.corsOrigins.includes(origin)) {
+        if (isOriginAllowed(origin)) {
           return callback(null, true);
         }
         return callback(new Error(`Origin ${origin} is not allowed by CORS policy`));
