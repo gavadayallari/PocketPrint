@@ -56,6 +56,16 @@ function classifyConnectionError(error) {
   return error;
 }
 
+export function hasExplicitDbName(uri) {
+  const withoutQuery = uri.split('?')[0];
+  const schemeEnd = withoutQuery.indexOf('://');
+  if (schemeEnd === -1) return false;
+  const afterScheme = withoutQuery.slice(schemeEnd + 3);
+  const firstSlash = afterScheme.indexOf('/');
+  if (firstSlash === -1) return false;
+  return afterScheme.slice(firstSlash + 1).trim().length > 0;
+}
+
 export async function connectDatabase() {
   const uri = env.mongoUri;
   validateMongoUri(uri, env.nodeEnv);
@@ -73,10 +83,15 @@ export async function connectDatabase() {
   }
 
   try {
-    const connection = await mongoose.connect(uri, {
+    const connectOptions = {
       serverSelectionTimeoutMS: 10000,
       socketTimeoutMS: 45000,
-    });
+    };
+    if (!hasExplicitDbName(uri)) {
+      connectOptions.dbName = 'pocketprint';
+    }
+
+    const connection = await mongoose.connect(uri, connectOptions);
 
     console.log(`MongoDB connected: ${connection.connection.host}/${connection.connection.name}`);
     return connection;
