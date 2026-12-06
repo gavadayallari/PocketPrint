@@ -3,10 +3,12 @@ function resolveApiBaseUrl(): string {
   if (!raw) {
     return '/api';
   }
-  if (raw.startsWith('http://') || raw.startsWith('https://')) {
-    return raw.endsWith('/api') ? raw : `${raw}/api`;
+  if (raw.startsWith('/')) {
+    return raw;
   }
-  return raw;
+  const withProtocol =
+    raw.startsWith('http://') || raw.startsWith('https://') ? raw : `https://${raw}`;
+  return withProtocol.endsWith('/api') ? withProtocol : `${withProtocol}/api`;
 }
 
 export const API_BASE_URL = resolveApiBaseUrl();
@@ -42,6 +44,13 @@ export async function apiFetch<T>(endpoint: string, options?: RequestInit): Prom
       }
     }
     throw new Error(message);
+  }
+
+  const contentType = response.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    throw new Error(
+      `API returned non-JSON response (${contentType || 'unknown'}). Set VITE_API_BASE_URL in Vercel to https://<your-render-service>.onrender.com/api and redeploy.`
+    );
   }
 
   return response.json() as Promise<T>;
